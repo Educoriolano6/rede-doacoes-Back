@@ -5,9 +5,50 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+
 }
 
 datasource db {
   provider = "postgresql"
 }
+
+
+model Campanha {
+  id String @id @default(cuid())
+  titulo String
+  descricao String
+  meta Float
+  arrecadado Float @default (0)
+  status StatusCampanha @default(ABERTA)
+  fotoUrl String?
+  itens Item[]
+  doacoes Doacao[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Item {
+  id String @id @default(cuid())
+  nome String
+  descricao String?
+  quantidade Int
+  campanhaId String
+  campanha Campanha @relation(fields: [campanhaId], references:[id])
+  updatedAt DateTime @updatedAt
+}
+
+
+model Doacao {
+  id String @id @default(cuid())
+  valor Float
+  doadorNome String
+  campanhaId String
+  campanha Campanha @relation(fields: [campanhaId], references:[id])
+  createdAt DateTime @default(now())
+}
+enum StatusCampanha{
+  ABERTA
+  ENCERRADA
+  CANCELADA
+}
+
